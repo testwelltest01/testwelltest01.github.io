@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>심야 우체국</title>
+<meta name="claude:search" content="조각보를 깐 좌판에 봉투를 사서 쌓아 두고, 끌어 옮기고, 절취선을 따라 뜯어 고양이 우표가 붙은 엽서 160종을 모으는 약 두 시간짜리 성장형 수집 게임. 목표와 엔딩이 있고 비둘기, 손님, 지점 이전으로 우체국을 키운다. 우표, 꼬리표, 장부를 오려 붙인 듯한 종이 질감의 화면이다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
+<style>
+:root{--ink:#1c2238;--night:#222d4d;--paper:#f3e7cd;--card:#fbf4e2;--red:#c4452f;--hemp:#d9bd8b;--teal:#2f6d69;--gold:#dc9f2e;--dim:#7d7360;--c0:#6d7484;--c1:#23679c;--c2:#91306f;--c3:#b87908}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--night);color:var(--ink);font:15px/1.45 "Gowun Dodum",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,b,.f{font-family:"Do Hyeon",system-ui,sans-serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}button:disabled{cursor:default}
+button:focus-visible{outline:3px dashed var(--red);outline-offset:2px}
+#app{height:100dvh;max-width:620px;margin:auto;display:flex;flex-direction:column;position:relative;overflow:hidden}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+<style>
+header{display:flex;align-items:center;gap:10px;padding:8px 12px 6px;color:var(--paper)}
+header h1{font-size:21px;line-height:1}#mute{width:34px;height:34px;color:var(--hemp)}#mute svg{width:22px;display:block;margin:auto}
+#purse{margin-left:auto;display:flex;align-items:center;gap:7px;text-align:right;font-variant-numeric:tabular-nums}#purse svg{width:32px}#coin{font-size:27px;line-height:1;color:#ffd987}#rate{font-size:12px;color:var(--hemp);line-height:1.2}
+#purse.up svg{animation:hop .3s}@keyframes hop{50%{transform:translateY(-6px) rotate(-14deg)}}
+#slip{position:relative;z-index:3;margin:0 12px -9px;background:var(--card);padding:7px 12px 9px;display:flex;align-items:center;gap:10px;min-height:54px;transform:rotate(-.5deg);clip-path:polygon(0 0,100% 0,100% 88%,97% 100%,94% 88%,91% 100%,88% 88%,85% 100%,82% 88%,79% 100%,76% 88%,73% 100%,70% 88%,67% 100%,64% 88%,61% 100%,58% 88%,55% 100%,52% 88%,49% 100%,46% 88%,43% 100%,40% 88%,37% 100%,34% 88%,31% 100%,28% 88%,25% 100%,22% 88%,19% 100%,16% 88%,13% 100%,10% 88%,7% 100%,4% 88%,0 100%)}
+#slip>div{flex:1;min-width:0}#gt{font-size:17px;line-height:1.2}#gs{font-size:12px;color:var(--dim)}
+.seal{flex:none;font-family:"Do Hyeon",sans-serif;font-size:17px;color:var(--red);border:3px double var(--red);border-radius:50%;width:50px;height:46px;text-align:center;transform:rotate(-9deg)}
+#claim.on{animation:thump .7s infinite}@keyframes thump{50%{transform:rotate(-3deg) scale(1.12)}}
+</style>
+<header><h1>심야 우체국</h1><button id="mute" aria-label="소리"></button><div id="purse"><div><div id="coin" class="f"></div><div id="rate"></div></div><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="18" r="14" fill="#8a5a12"/><circle cx="17" cy="16" r="14" fill="#f0b742" stroke="#1c2238" stroke-width="2.5"/><path d="M9 12h16v10H9zl8 6 8-6" fill="none" stroke="#1c2238" stroke-width="2.2" stroke-linejoin="round"/></svg></div></header>
+<div id="slip"><div><div id="gt" class="f"></div><div id="gs"></div></div><button id="claim" class="seal">받기</button></div>
+<style>
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:flex;flex-direction:column}
+#table{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;border-block:4px solid var(--ink)}
+#cloth{position:absolute;inset:0;width:100%;height:100%}
+#packs{position:absolute;inset:0;isolation:isolate}
+#hint{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-2deg);background:var(--card);padding:10px 18px;width:max-content;max-width:80%;text-align:center;font-size:19px;pointer-events:none;box-shadow:3px 4px 0 #1c223855}
+.pack{position:absolute;width:66px;height:88px;margin:-44px 0 0 -33px;touch-action:none;cursor:grab;transform:rotate(var(--a))}
+.pack svg{width:100%;height:100%;overflow:visible;display:block;filter:drop-shadow(2px 4px 0 #1c223850);pointer-events:none}
+.pack.drag{cursor:grabbing;transform:rotate(0) scale(1.16);z-index:99!important}.pack.drag svg{filter:drop-shadow(7px 14px 0 #1c223840)}
+.pack.new{animation:land .32s cubic-bezier(.3,1.4,.6,1) backwards}@keyframes land{from{transform:translateY(-420px) rotate(60deg)}}
+.pack i{position:absolute;right:-7px;bottom:-5px;background:var(--card);border:2px solid var(--ink);font:13px/1 "Do Hyeon",sans-serif;padding:3px 5px;pointer-events:none}
+.pack.au svg{animation:gleam 1.3s infinite alternate}@keyframes gleam{to{filter:drop-shadow(0 0 7px #ffdc6b) brightness(1.15)}}
+#guest{position:absolute;z-index:60;left:8px;right:8px;top:12px;display:flex;align-items:center;gap:8px;background:var(--card);border:2.5px solid var(--ink);padding:5px 10px 5px 4px;animation:slide .35s}@keyframes slide{from{transform:translateX(-110%)}}
+#guest svg{width:46px;flex:none}#guest>div{flex:1;min-width:0}#guest b{font-size:16px;display:block;line-height:1.25}#gleft{height:4px;background:var(--red);margin-top:4px;transform-origin:left}
+#gifts{display:flex;gap:6px;margin-top:5px}#gifts button{flex:1;background:var(--hemp);padding:7px 3px;min-height:42px;text-align:center;line-height:1.15;font:14px/1.15 "Do Hyeon",sans-serif;border-bottom:3px solid #a7864e}
+#basket{position:absolute;right:4px;bottom:2px;width:112px;z-index:40}#basket svg{width:100%;display:block;overflow:visible;pointer-events:none}#basket small{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:13px/1.1 "Do Hyeon",sans-serif;color:var(--card);pointer-events:none}
+#basket.over{transform:scale(1.12)}#basket.peck .bd{animation:pk .3s 2}@keyframes pk{50%{transform:translateY(6px)}}
+#tidy,#chainb{position:absolute;z-index:41;left:8px;bottom:10px;background:var(--card);border:2px solid var(--ink);padding:9px 12px;font:15px/1 "Do Hyeon",sans-serif;transform:rotate(-2deg)}
+#heat{position:absolute;z-index:41;left:84px;bottom:9px;display:flex;gap:4px;align-items:end;color:var(--card);pointer-events:none}#heat svg{width:30px;height:38px}#heat span{background:var(--ink);padding:3px 7px;font:15px/1.1 "Do Hyeon",sans-serif}
+#shop{background:var(--paper);padding:0 0 4px}
+#stamps{display:flex;gap:9px;overflow-x:auto;padding:13px 14px 8px;scrollbar-width:none}
+.st{--h:radial-gradient(circle at 50% 50%,#0000 2.6px,#000 3px);flex:none;width:74px;height:86px;background:var(--card);padding:6px;position:relative;filter:drop-shadow(1px 2px 0 #1c223844)}
+.st::before{content:"";position:absolute;inset:-3px;border:4px dotted var(--paper);pointer-events:none}
+.st>span{display:block;height:50px;overflow:hidden;position:relative}.st>span svg,.st>span img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.st em{display:block;font:13px/1.35 "Do Hyeon",sans-serif;text-align:center;white-space:nowrap}
+.st[aria-pressed=true]{transform:translateY(-3px) rotate(-3deg)}.st[aria-pressed=true]::after{content:"";position:absolute;width:44px;height:44px;border:3px solid var(--red);border-radius:50%;right:-9px;top:-9px;box-shadow:inset 0 0 0 3px #0000,inset 0 0 0 4.5px var(--red);opacity:.85}
+.st.lock>span{filter:grayscale(1) contrast(.6) brightness(1.2)}.st.ready em{color:var(--red)}.st.ready{animation:thump2 .8s infinite}@keyframes thump2{50%{transform:translateY(-4px)}}
+#buy{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 12px 6px}
+.tag{position:relative;background:var(--hemp);clip-path:polygon(13px 0,100% 0,100% 100%,13px 100%,0 72%,0 28%);padding:7px 8px 7px 26px;min-height:50px;line-height:1.15}.tag::before{content:"";position:absolute;left:9px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 2px #a7864e}
+.tag b{display:block;font-size:17px}.tag small{font-size:12px}.tag:disabled{opacity:.45}.tag:active:enabled{transform:translate(2px,2px)}
+</style>
+<main>
+<section class="view" id="v0">
+<div id="table"><svg id="cloth" viewBox="0 0 390 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<div id="hint" class="f">아래 꼬리표로 봉투를 사세요</div><div id="packs"></div>
+<div id="guest" hidden></div>
+<button id="tidy">정리</button>
+<div id="heat"><svg viewBox="0 0 30 38" aria-hidden="true"><path id="flame" d="M15 2Q27 14 25 25Q23 36 15 36Q6 36 5 26Q4 19 10 13Q11 18 14 19Q18 12 15 2Z" stroke="#1c2238" stroke-width="2.5" fill="#dc9f2e"/></svg><span id="heatt"></span></div>
+<div id="basket" hidden><svg viewBox="0 0 112 92" aria-hidden="true"><g id="flock"></g><path d="M12 44H100L91 86H21Z" fill="#8c5a2b" stroke="#1c2238" stroke-width="3"/><path d="M14 54H98M17 66H95M19 77H93M32 45l4 40M52 45l1 40M72 45l-1 40M90 45l-6 40" stroke="#5e3a17" stroke-width="2.5" fill="none"/><path d="M8 44H104" stroke="#1c2238" stroke-width="7" stroke-linecap="round"/><path d="M9 43H103" stroke="#c78a4a" stroke-width="3" stroke-linecap="round"/><path d="M18 59H94V80H20Z" fill="#1c2238"/></svg><small id="birdt"></small></div>
+</div>
+<div id="shop"><div id="stamps"></div><div id="buy"></div></div>
+<style>
+#focus{position:absolute;inset:0;z-index:70;background:#1c2238d9;display:grid;place-items:center;padding-bottom:84px;touch-action:none}
+#env{width:min(74vw,300px);height:auto;max-height:100%;aspect-ratio:3/4;overflow:visible;touch-action:none;cursor:crosshair;outline:none;user-select:none;-webkit-user-select:none}
+#env.lift{animation:lift .22s ease-out}@keyframes lift{from{transform:scale(.3) translateY(120px) rotate(-14deg)}}
+#env.torn #lid{opacity:0}#env.torn #body{transition:transform .35s ease-in,opacity .35s;transform:translateY(260px);opacity:0}#env.torn #roll{transition:transform .45s,opacity .45s;transform:translate(80px,-160px) rotate(80deg);opacity:0}
+#ftip{position:absolute;bottom:58px;left:0;right:0;text-align:center;color:var(--paper);font-size:16px;pointer-events:none}
+#acc{position:absolute;top:6px;right:12px;font-size:26px;color:#ffd987;pointer-events:none}
+#fbar{position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between}#fbar button{background:var(--card);padding:0 14px;min-height:44px;font:16px "Do Hyeon",sans-serif;transform:rotate(-1deg)}
+#pile{position:relative;width:min(58vw,232px);aspect-ratio:5/7}
+.lay{position:absolute;inset:0;transform:rotate(var(--a))}.lay.cur{cursor:pointer}
+.back{width:100%;height:100%;background:var(--card);border:3px solid var(--ink);padding:0}.back svg{width:100%;height:100%;display:block}
+.pc{position:relative;aspect-ratio:5/7;width:100%;background:var(--card);border:3px solid var(--ink);padding:5px;display:flex;flex-direction:column;gap:3px}
+.pic{flex:1;min-height:0;position:relative;overflow:hidden;border:2px solid var(--ink)}.pic>svg,.pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc .cap{font:14px/1.2 "Do Hyeon",sans-serif;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.pc .gr{color:var(--r);overflow:hidden;text-overflow:ellipsis}.gd{font-size:12px;line-height:1.1;color:var(--r)}#album .gd{font-size:10px}
+.foil .shine{position:absolute;inset:0;background:repeating-linear-gradient(115deg,#0000 0 14%,#fff8 17%,#ffd6ee88 20%,#c8fff088 24%,#0000 28%);background-size:220% 100%;animation:sh 2.6s linear infinite}@keyframes sh{to{background-position:-220% 0}}
+.flip{animation:flip .32s ease-out}@keyframes flip{from{transform:rotateY(90deg) scale(1.08)}}
+.grand{animation:grand .75s cubic-bezier(.2,1.3,.5,1)}@keyframes grand{0%{transform:scale(.2) rotate(-30deg);filter:brightness(4)}55%{transform:scale(1.18) rotate(4deg);filter:brightness(2)}}
+.toA{animation:toA .25s ease-in forwards}.toC{animation:toC .25s ease-in forwards}@keyframes toA{to{transform:translate(-30px,420px) scale(.2) rotate(-20deg)}}@keyframes toC{to{transform:translate(170px,-380px) scale(.15) rotate(30deg)}}
+.newb{position:absolute;z-index:2;left:-12px;top:-12px;background:var(--red);color:#fff;font:15px/1 "Do Hyeon",sans-serif;padding:9px 8px;border-radius:50%;transform:rotate(-14deg)}
+.bit{position:absolute;left:50%;top:45%;width:11px;height:13px;pointer-events:none;animation:bit .9s cubic-bezier(.1,.7,.5,1) forwards}@keyframes bit{to{transform:translate(var(--dx),var(--dy)) rotate(var(--dr));opacity:0}}
+#toast{position:absolute;z-index:95;left:50%;top:38%;pointer-events:none;opacity:0;background:var(--card);border:3px solid var(--ink);padding:9px 20px;font:23px/1.2 "Do Hyeon",sans-serif;width:max-content;max-width:90%;text-align:center;box-shadow:5px 6px 0 #1c223866}
+#toast.go{animation:toast 1.5s}@keyframes toast{0%{opacity:0;transform:translate(-50%,20px) rotate(3deg) scale(.7)}12%,78%{opacity:1;transform:translate(-50%,0) rotate(-2deg)}100%{opacity:0;transform:translate(-50%,-26px) rotate(-2deg)}}
+</style>
+<div id="focus" hidden><svg id="env" viewBox="0 0 270 360" tabindex="0" role="button" aria-label="봉투 뜯기. 절취선을 따라 긁거나 엔터를 누르세요"><defs><clipPath id="cl"><rect id="clr" width="290" height="380" x="-10" y="-10"/></clipPath></defs><g id="inside"></g><g id="body"></g><g clip-path="url(#cl)"><g id="lid"></g></g><g id="roll"></g><path id="seam" fill="none" stroke-width="4" stroke-dasharray="9 8"/><g id="trail" stroke-width="7" stroke-linecap="round"></g><circle id="dot" r="13" fill="#c4452f" stroke="#fbf4e2" stroke-width="4"/></svg>
+<div id="pile" hidden></div><div id="acc" class="f"></div><div id="ftip"></div><div id="fbar"><button id="back">좌판으로</button><button id="chain"></button><button id="all" hidden>모두 넘기기</button></div></div>
+</section>
+<style>
+.book{background:var(--paper);overflow-y:auto;padding:20px 14px 24px;border-top:4px solid var(--ink)}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}#tabs button{background:#dfcda6;padding:7px 2px;text-align:center;font:15px/1.2 "Do Hyeon",sans-serif;min-height:46px;border-bottom:4px solid #a7864e}#tabs button[aria-pressed=true]{background:var(--teal);color:var(--card);border-color:var(--ink)}#tabs small{display:block;font:12px "Gowun Dodum",sans-serif}
+#prog{font:17px/1.3 "Do Hyeon",sans-serif}#ptip{font-size:13px;color:var(--dim)}
+#album{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 8px;margin-top:10px}#album .pc{border-width:2px;padding:3px}#album .pic{border-width:1.5px}#album .cap{font-size:11px}#album .none{border-style:dashed;background:none;opacity:.55}#album .none .pic{border:0}#album .none .pic svg{filter:grayscale(1) opacity(.25)}
+.hang::after{content:"진열";position:absolute;right:-6px;top:-7px;background:var(--red);color:#fff;font:12px/1 "Do Hyeon",sans-serif;padding:5px 6px;transform:rotate(6deg)}
+.led h2{font-size:22px;margin:20px 0 2px;padding-bottom:3px;border-bottom:3px solid var(--ink);display:flex;justify-content:space-between;align-items:end}.led h2:first-child{margin-top:0}.led h2 button{font:15px "Do Hyeon",sans-serif;color:var(--teal);min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.it{display:flex;width:100%;align-items:center;gap:11px;padding:8px 0;border-bottom:1px dashed #a7864e;min-height:62px}.it svg{width:42px;height:42px;flex:none}.it>span:not(.pr){flex:1;min-width:0}.it b{font-size:18px;line-height:1.2}.it small{display:block;color:#5d543f;font-size:13px;line-height:1.3}
+.pr{flex:none;font:17px/1 "Do Hyeon",sans-serif;color:var(--red);border:3px double var(--red);padding:7px 8px;transform:rotate(-3deg);min-width:66px;text-align:center}.it:disabled .pr{color:#978b72;border:1px solid #b9ab8a;transform:none}.it:active:enabled .pr{transform:rotate(-3deg) scale(.88)}.it.lock{opacity:.5}
+#letter{position:absolute;inset:0;z-index:100;background:#1c2238e8;display:grid;place-items:center;padding:20px}#letter>div{background:var(--card);padding:28px 24px;max-width:360px;line-height:1.8;transform:rotate(-1deg);background-image:repeating-linear-gradient(#0000 0 26px,#c9b78f 26px 27px)}#letter #lots{background-image:none;transform:none;width:100%;padding:22px 18px;line-height:1.5}#lg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 4px}.mini{background:#fff;padding:5px;border:3px dotted #cdb98f}.mini span{display:block;position:relative;aspect-ratio:4/5;overflow:hidden}.mini svg,.mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.two{display:flex;gap:10px;justify-content:center}.seal.wide{width:auto;height:auto;border-radius:0;padding:10px 12px;transform:rotate(-1deg)}.seal:disabled{opacity:.35}
+#letter h2{font-size:25px}#letter button{margin-top:14px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--night);color:var(--hemp);padding:4px 10px calc(4px + env(safe-area-inset-bottom))}nav button{display:flex;align-items:center;justify-content:center;gap:7px;font:19px "Do Hyeon",sans-serif;min-height:50px;position:relative}nav svg{width:27px;height:27px}nav button[aria-pressed=true]{color:var(--card)}nav button[aria-pressed=true]::before{content:"";position:absolute;left:18%;right:18%;top:-4px;height:5px;background:var(--red)}nav i{width:9px;height:9px;border-radius:50%;background:var(--red)}
+</style>
+<section class="view book" id="v1" hidden><div id="tabs"></div><p id="prog"></p><p id="ptip">엽서를 누르면 진열창에 걸려 수익이 늘어요(3장까지). 중복이 쌓이면 별이 올라가요.</p><div id="album"></div></section>
+<section class="view book led" id="v2" hidden><h2>업그레이드 <button id="mode"></button></h2><div id="ups"></div><h2 id="ih">소모품</h2><div id="items"></div><h2 id="mh">지점 이전</h2><p id="mt"></p><button class="it" id="move"></button><div id="perms"></div><h2>기록</h2><button class="it" id="reset"><span><b>처음부터 다시</b><small>앨범까지 전부 지워요</small></span><span class="pr">지우기</span></button></section>
+<div id="toast"></div>
+<div id="letter" hidden></div>
+</main>
+<nav><button id="t0"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 11L6 4H22L25 11ZM3 11Q6 16 9 11Q12 16 14 11Q17 16 19 11Q22 16 25 11M5 15V25H23V15"/></svg>좌판</button><button id="t1"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 3H23V25H6ZM10 3V25M14 8H20V15H14Z"/></svg>앨범</button><button id="t2"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 3H20L24 7V25H5ZM9 11H20M9 16H20M9 21H15"/></svg>장부<i id="can" hidden></i></button></nav>
+</div>
+<script src="engine.js"></script><script src="art.js"></script><script src="cats.js"></script><script src="ui.js"></script>
+</body></html>
